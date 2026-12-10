@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a33">
+<title>Дебат — дауыс беру</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Montserrat:wght@700;800&family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0e1a33;--card:#172a52;--ink:#f6f2ea;--a:#e63946;--b:#6ea8ff;--mist:#172a52;--line:#2a3d66;--mute:#a9b4cc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif}
+h1,h2,.big{font-family:Unbounded,Montserrat,Arial,sans-serif;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 32px}
+.st{font-size:14px;color:var(--mute)}
+/* student */
+#student{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.tag{font-size:14px;font-weight:600;color:var(--a)}
+#qtext{font-size:clamp(22px,6vw,30px)}
+.namebox{display:flex;flex-direction:column;gap:8px;background:var(--mist);border-radius:18px;padding:16px}
+.namebox input{font-size:18px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.btn{min-height:52px;border-radius:14px;border:0;background:var(--ink);color:#0e1a33;font-weight:600;font-size:17px;cursor:pointer}
+.choices{display:flex;flex-direction:column;gap:12px}
+.ch{min-height:88px;border-radius:20px;border:3px solid var(--line);background:var(--card);font:800 22px Unbounded,Montserrat,Arial,sans-serif;cursor:pointer}
+.ch.a.sel{background:var(--a);border-color:var(--a);color:#0e1a33}
+.ch.b.sel{background:var(--b);border-color:var(--b);color:#0e1a33}
+.me{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.me button{border:0;background:none;color:var(--b);text-decoration:underline;cursor:pointer;min-height:44px}
+/* host */
+#host{display:none;flex-direction:column;gap:20px}
+#host.on{display:flex}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.tabs button.cur{background:var(--ink);color:#0e1a33;border-color:var(--ink)}
+.hq{font-size:clamp(24px,3.4vw,44px)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.side{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:46vh}
+.side.a{background:#4a1d2a}.side.b{background:#17284a}
+.side .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.side h2{font-size:clamp(20px,2.4vw,32px)}
+.side.a h2,.side.a .big{color:var(--a)}.side.b h2,.side.b .big{color:var(--b)}
+.side .big{font-size:clamp(32px,4.4vw,60px);white-space:nowrap}
+.arg{background:var(--card);border-radius:14px;padding:12px 14px;font-size:clamp(15px,1.4vw,20px);font-style:italic}
+.arg[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.chip{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:clamp(14px,1.3vw,18px);animation:pop .35s ease-out}
+.chip.moved{outline:3px solid #f0b400}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.meter{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--mist)}
+.meter i{transition:width .6s}.meter .a{background:var(--a)}.meter .b{background:var(--b)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.qr{width:180px;height:180px;background:#ffffff;padding:8px;border-radius:12px}
+.qr img,.qr canvas{width:100%!important;height:auto!important}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.side{min-height:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="student">
+  <p class="tag">Дебат өнері · дауыс беру</p>
+  <div class="namebox" id="nameStep">
+    <label for="nick"><b>Атыңыз кім?</b><br><span class="st">Тақтада осы ат көрінеді</span></label>
+    <input id="nick" maxlength="30" autocomplete="given-name" placeholder="Мысалы: Айгерім С.">
+    <button class="btn" id="saveNick" type="button">Кіру</button>
+  </div>
+  <div id="voteStep" hidden>
+    <div class="me"><span id="meName"></span><button id="changeNick" type="button">Атты өзгерту</button></div>
+    <h1 id="qtext">Жүргізуші сұрақты ашқанша күтіңіз…</h1>
+    <p class="st" id="qnote"></p>
+    <div class="choices" id="choices"></div>
+  </div>
+  <p class="st" id="sst">Қосылуда…</p>
+</section>
+
+<section id="host" aria-live="polite">
+  <div class="tools"><b>Жүргізуші тақтасы</b><span class="st" id="hst">Қосылуда…</span></div>
+  <div class="tabs" id="tabs"></div>
+  <h2 class="hq" id="hq"></h2>
+  <div class="meter" id="meter"><i class="a" style="width:50%"></i><i class="b" style="width:50%"></i></div>
+  <div class="board">
+    <div class="side a"><div class="hd"><h2 id="la"></h2><span class="big" id="ca">0</span></div><p class="arg" id="ga" hidden></p><div class="chips" id="pa"></div></div>
+    <div class="side b"><div class="hd"><h2 id="lb"></h2><span class="big" id="cb">0</span></div><p class="arg" id="gb" hidden></p><div class="chips" id="pb"></div></div>
+  </div>
+  <div class="tools">
+    <div class="qr" id="qr"></div>
+    <div><p class="st">Студенттерге сілтеме:</p><p id="slink" style="font-weight:600;word-break:break-all"></p></div>
+    <button id="showArg" type="button">Аргументтерді көрсету</button>
+    <button id="clearQ" type="button">Осы сұрақты тазалау</button>
+    <button id="clearAll" type="button">Барлығын тазалау</button>
+  </div>
+  <p class="st">Сары жиекті ат — «Керісінше» кезінде жағын ауыстырған адам.</p>
+</section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ===== 1-ҚАДАМ: Firebase баптауын осында қойыңыз =====
+const firebaseConfig = {
+  authDomain: "debate-vote-b0550.firebaseapp.com",
+  databaseURL: "https://debate-vote-b0550-default-rtdb.firebaseio.com",
+  projectId: "debate-vote-b0550",
+  appId: "1:87928347339:web:3b7cb8b61f0788b7e4994e"
+};
+// Жүргізуші паролі (тақтаны ашу үшін): сайт.github.io/репо/?host=1234
+const HOST_PIN = "debat2026";
+// =====================================================
+
+const Q=[
+  {id:"q1",t:"Кофе ме, әлде шай ма?",a:"Кофе",b:"Шай",argA:"«Таңертең бір кесе кофе ішпесем, ұйқым ашылмайды.»",argB:"«Шай — жай сусын емес. Дастархан басындағы әңгіме шайдан басталады.»"},
+  {id:"q2",t:"Қыс па, әлде жаз ба?",a:"Қыс",b:"Жаз",argA:"«Қар, шаңғы, Жаңа жыл… Қыстың өз сиқыры бар.»",argB:"«Жаз — демалыс, саяхат, ұзақ күндер. Бір жыл бойы соны күтеміз ғой.»"},
+  {id:"q3",t:"Суыққа шыдау оңай ма, әлде ыстыққа ма?",a:"Суық",b:"Ыстық",argA:"«Тоңсаң, тағы бір киім киесің. Ал ыстықта шешінетін ештеңе қалмайды.»",argB:"«Ыстықта көлеңкеге тығыласың. Ал аязда сыртқа шығудың өзі азап.»"},
+  {id:"q4",t:"«Студент оқып жүріп жұмыс істеуі керек»",a:"Келісемін",b:"Келіспеймін"},
+  {id:"q4b",t:"«Керісінше»: енді қай жақты қорғайсыз?",a:"Келісемін",b:"Келіспеймін",note:"Бастапқы таңдауыңызға қарсы жақты басыңыз.",prev:"q4"},
+  {id:"q5",t:"«Университетте ЖИ-ді барлық тапсырмада еркін қолдануға рұқсат беру керек»",a:"Жақтаймын",b:"Қарсымын"},
+  {id:"q6",t:"Қай модель сендірді?",a:"А моделі",b:"Б моделі"}
+];
+const byId=Object.fromEntries(Q.map(q=>[q.id,q]));
+const $=s=>document.querySelector(s);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const params=new URLSearchParams(location.search);
+const isHost=params.get("host")===HOST_PIN;
+let pid=store.get("pid");if(!pid){pid=Math.random().toString(36).slice(2,12);store.set("pid",pid)}
+let db=null,cur=null,mine={name:store.get("nick")||""},all=[];
+
+try{firebase.initializeApp(firebaseConfig);db=firebase.database()}catch(e){$("#sst").textContent="Баптау қатесі: firebaseConfig толтырылмаған";$("#hst").textContent="firebaseConfig толтырылмаған"}
+
+/* student */
+function showName(){$("#nameStep").hidden=false;$("#voteStep").hidden=true;$("#nick").value=mine.name}
+function showVote(){$("#nameStep").hidden=true;$("#voteStep").hidden=false;$("#meName").textContent="Сіз: "+mine.name;renderQ()}
+function renderQ(){
+  const q=byId[cur],box=$("#choices");box.innerHTML="";
+  if(!q){$("#qtext").textContent="Жүргізуші сұрақты ашқанша күтіңіз…";$("#qnote").textContent="";return}
+  $("#qtext").textContent=q.t;$("#qnote").textContent=q.note||"";
+  ["a","b"].forEach(k=>{const b=document.createElement("button");b.type="button";b.className="ch "+k+(mine[q.id]===k?" sel":"");b.textContent=q[k];b.onclick=()=>vote(q.id,k);box.appendChild(b)});
+}
+function save(){if(!db)return;db.ref("votes/"+pid).set(mine).then(()=>{$("#sst").textContent="Сақталды ✓"}).catch(()=>{$("#sst").textContent="Сақталмады, интернетті тексеріңіз"})}
+function vote(q,k){mine[q]=k;renderQ();save()}
+$("#saveNick").onclick=()=>{const n=$("#nick").value.trim().slice(0,30);if(!n){$("#nick").focus();return}mine.name=n;store.set("nick",n);showVote();save()};
+$("#nick").addEventListener("keydown",e=>{if(e.key==="Enter")$("#saveNick").click()});
+$("#changeNick").onclick=showName;
+
+/* host */
+function tabs(){const t=$("#tabs");t.innerHTML="";Q.forEach((q,n)=>{const b=document.createElement("button");b.type="button";b.textContent=(n+1)+". "+(q.id==="q4b"?"Керісінше":q.a+" / "+q.b);if(q.id===cur)b.className="cur";b.onclick=()=>{argOn=false;cur=q.id;tabs();board();db&&db.ref("live/q").set(q.id)};t.appendChild(b)})}
+let argOn=false;
+function board(){
+  const q=byId[cur]||Q[0];
+  $("#hq").textContent=q.t;$("#la").textContent=q.a;$("#lb").textContent=q.b;$("#ga").textContent=q.argA||"";$("#gb").textContent=q.argB||"";$("#ga").hidden=$("#gb").hidden=!(argOn&&q.argA);$("#showArg").hidden=!q.argA;$("#showArg").textContent=argOn?"Аргументтерді жасыру":"Аргументтерді көрсету";
+  const A=[],B=[];
+  for(const v of all){const c=v[q.id];if(c!=="a"&&c!=="b")continue;(c==="a"?A:B).push({n:String(v.name||"Аты жоқ").slice(0,30),moved:q.prev&&v[q.prev]&&v[q.prev]!==c})}
+  const fill=(el,arr)=>{el.innerHTML="";arr.sort((x,y)=>x.n.localeCompare(y.n,"kk")).forEach(p=>{const s=document.createElement("span");s.className="chip"+(p.moved?" moved":"");s.textContent=p.n;el.appendChild(s)})};
+  fill($("#pa"),A);fill($("#pb"),B);
+  $("#ca").textContent=A.length;$("#cb").textContent=B.length;
+  const n=A.length+B.length,pa=n?A.length/n*100:50,m=$("#meter").children;m[0].style.width=pa+"%";m[1].style.width=(100-pa)+"%";
+}
+$("#showArg").onclick=()=>{argOn=!argOn;board()};
+$("#clearQ").onclick=()=>{if(!db)return;const up={};all.forEach(v=>{if(v[cur])up["votes/"+v._id+"/"+cur]=null});db.ref().update(up)};
+$("#clearAll").onclick=()=>{if(db&&window.confirm("Барлық дауыс пен атты өшіру керек пе?"))db.ref("votes").remove()};
+
+if(isHost){
+  $("#student").style.display="none";$("#host").classList.add("on");cur="q1";tabs();board();
+  const link=location.origin+location.pathname;$("#slink").textContent=link;
+  if(window.QRCode)new QRCode($("#qr"),{text:link,width:360,height:360,colorDark:"#0e1a33",colorLight:"#ffffff"});
+}else{mine.name?showVote():showName()}
+
+if(db){
+  db.ref(".info/connected").on("value",s=>{const ok=s.val();$("#sst").textContent=ok?"Қосылды":"Қосылуда…";$("#hst").textContent=ok?"Тірі":"Қосылуда…"});
+  db.ref("live/q").on("value",s=>{cur=s.val()||(isHost?cur:null);isHost?(tabs(),board()):renderQ()});
+  if(isHost){db.ref("votes").on("value",s=>{const v=s.val()||{};all=Object.keys(v).map(k=>Object.assign({_id:k},v[k]));board()})}
+  else{db.ref("votes/"+pid).once("value").then(s=>{const v=s.val();if(v){mine=Object.assign({},v,{name:mine.name||v.name});if(mine.name)showVote()}})}
+}
+</script>
+</body>
+</html>
