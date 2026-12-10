@@ -92,7 +92,7 @@ button,input{font:inherit;color:inherit}
     <button id="clearQ" type="button">Осы сұрақты тазалау</button>
     <button id="clearAll" type="button">Барлығын тазалау</button>
   </div>
-  <p class="st">Сары жиекті ат — «Керісінше» кезінде жағын ауыстырған адам.</p>
+  <p class="st">«Керісінше» вкладкасында әр студент автоматты түрде қарсы жаққа ауысады.</p>
 </section>
 </div>
 
@@ -116,7 +116,7 @@ const Q=[
   {id:"q2",t:"Қыс па, әлде жаз ба?",a:"Қыс",b:"Жаз",argA:"«Қар, шаңғы, Жаңа жыл… Қыстың өз сиқыры бар.»",argB:"«Жаз — демалыс, саяхат, ұзақ күндер. Бір жыл бойы соны күтеміз ғой.»"},
   {id:"q3",t:"Суыққа шыдау оңай ма, әлде ыстыққа ма?",a:"Суық",b:"Ыстық",argA:"«Тоңсаң, тағы бір киім киесің. Ал ыстықта шешінетін ештеңе қалмайды.»",argB:"«Ыстықта көлеңкеге тығыласың. Ал аязда сыртқа шығудың өзі азап.»"},
   {id:"q4",t:"«Студент оқып жүріп жұмыс істеуі керек»",a:"Келісемін",b:"Келіспеймін"},
-  {id:"q4b",t:"«Керісінше»: енді қай жақты қорғайсыз?",a:"Келісемін",b:"Келіспеймін",note:"Бастапқы таңдауыңызға қарсы жақты басыңыз.",prev:"q4"},
+  {id:"q4b",t:"«Керісінше»: енді қарсы жақты қорғайсыз!",a:"Келісемін",b:"Келіспеймін",prev:"q4",auto:true},
   {id:"q5",t:"«Университетте ЖИ-ді барлық тапсырмада еркін қолдануға рұқсат беру керек»",a:"Жақтаймын",b:"Қарсымын"},
   {id:"q6",t:"Қай модель сендірді?",a:"А моделі",b:"Б моделі"}
 ];
@@ -137,6 +137,7 @@ function renderQ(){
   const q=byId[cur],box=$("#choices");box.innerHTML="";
   if(!q){$("#qtext").textContent="Жүргізуші сұрақты ашқанша күтіңіз…";$("#qnote").textContent="";return}
   $("#qtext").textContent=q.t;$("#qnote").textContent=q.note||"";
+  if(q.auto){const p=mine[q.prev];if(p!=="a"&&p!=="b"){$("#qnote").textContent="Сіз басты қарарға дауыс бермедіңіз — жүргізушіден жағыңызды сұраңыз.";return}const nk=p==="a"?"b":"a";const d=document.createElement("div");d.className="ch "+nk+" sel";d.style.display="grid";d.style.placeItems="center";d.style.textAlign="center";d.style.padding="16px";d.textContent="Енді сіз: "+q[nk];box.appendChild(d);$("#qnote").textContent="Басында «"+q[p]+"» деп едіңіз. Енді керісінше жақты қорғайсыз.";return}
   ["a","b"].forEach(k=>{const b=document.createElement("button");b.type="button";b.className="ch "+k+(mine[q.id]===k?" sel":"");b.textContent=q[k];b.onclick=()=>vote(q.id,k);box.appendChild(b)});
 }
 function save(){if(!db)return;db.ref("votes/"+pid).set(mine).then(()=>{$("#sst").textContent="Сақталды ✓"}).catch(()=>{$("#sst").textContent="Сақталмады, интернетті тексеріңіз"})}
@@ -152,7 +153,7 @@ function board(){
   const q=byId[cur]||Q[0];
   $("#hq").textContent=q.t;$("#la").textContent=q.a;$("#lb").textContent=q.b;$("#ga").textContent=q.argA||"";$("#gb").textContent=q.argB||"";$("#ga").hidden=$("#gb").hidden=!(argOn&&q.argA);$("#showArg").hidden=!q.argA;$("#showArg").textContent=argOn?"Аргументтерді жасыру":"Аргументтерді көрсету";
   const A=[],B=[];
-  for(const v of all){const c=v[q.id];if(c!=="a"&&c!=="b")continue;(c==="a"?A:B).push({n:String(v.name||"Аты жоқ").slice(0,30),moved:q.prev&&v[q.prev]&&v[q.prev]!==c})}
+  for(const v of all){let c=v[q.id];if(q.auto){const pv=v[q.prev];c=pv==="a"?"b":pv==="b"?"a":null}if(c!=="a"&&c!=="b")continue;(c==="a"?A:B).push({n:String(v.name||"Аты жоқ").slice(0,30),moved:false})}
   const fill=(el,arr)=>{el.innerHTML="";arr.sort((x,y)=>x.n.localeCompare(y.n,"kk")).forEach(p=>{const s=document.createElement("span");s.className="chip"+(p.moved?" moved":"");s.textContent=p.n;el.appendChild(s)})};
   fill($("#pa"),A);fill($("#pb"),B);
   $("#ca").textContent=A.length;$("#cb").textContent=B.length;
